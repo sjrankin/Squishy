@@ -25,3 +25,21 @@ The user loads a sound file by dragging and dropping it onto Squishy's window.
 
 Pressing the Play button will play the sound, and the Pause button pauses. The reset button (the X) button stops the playing, removes the sound file from the program, and redisplays the sine wave.
 
+### User Interface
+
+<img src="Images/SquishyInterface.png" alt="Image of Squishy to point out the features of the user interface." width="500">
+
+Squishy's interface is straightforward. The top line shows the name of the file being processed (or if no file is loaded, instructions on dropping a file). The primary display is the waveform of the file (or moving sine waves if no file loaded). 
+
+When the file is playing, the user can tap on a location and the playback will move to that position.
+
+The column to the left (which shows `1.00` in the example above) is the current mutliplier for the pitch. Reducing the height of the window reduces the pitch. Increasing the height of the window increases the pitch. The number will change to reflect the pitch.
+
+Under the waveform, is a number (`1.00` in the example above) which is the current multipier for the duration of the sound. Increasing the width of the window increases the duration of the sound, and decreasing the width of the window decreases the duration of the sound. The value of the number will change to reflect the width.
+
+Double clicking the waveform will restore the window to default values (`1.00` for the height and `1.00` for the width).
+
+The bottom row has the playback controls (Play, Pause, and Clear) on the left, and the elapsed time and total time (which changes with the width of the window).
+
+## In Action
+
