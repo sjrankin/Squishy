@@ -13,3 +13,5 @@ This program was written out of a sense of curiosity and a desire to amuse a fri
 
 ## Test Data
 I used an `.oga` file from Wikimedia Commons that is in public domain: https://commons.wikimedia.org/wiki/File:Rimsky-Korsakov_-_flight_of_the_bumblebee.oga. This file was created by a US government employee in the course of his duties, and by US law, is in public domain.
+
+This file cannot be uploaded to GitHub because it is not a supported type.
