@@ -46,5 +46,7 @@ The following video shows Squishy in action. It was run on a Mac Mini M2 Pro sys
 
 https://github.com/user-attachments/assets/8705e875-e40f-4d62-9f2f-72ae7d473c57
 
+You can listen to the sound change real-time by enabling the speaker on GitHub's video player.
+
 
 
