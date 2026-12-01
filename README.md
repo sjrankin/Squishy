@@ -42,4 +42,9 @@ Double clicking the waveform will restore the window to default values (`1.00` f
 The bottom row has the playback controls (Play, Pause, and Clear) on the left, and the elapsed time and total time (which changes with the width of the window).
 
 ## In Action
+The following video shows Squishy in action. It was run on a Mac Mini M2 Pro system.
+
+https://github.com/user-attachments/assets/8705e875-e40f-4d62-9f2f-72ae7d473c57
+
+
 
