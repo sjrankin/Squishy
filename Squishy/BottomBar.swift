@@ -30,6 +30,12 @@ struct BottomBar: View
             }
             .disabled(!Playback.IsPlaying)
             .help("Pause the audio file.")
+            Button("Clear", systemImage: "xmark.circle")
+            {
+                Playback.Clear()
+            }
+            .disabled(Playback.File == nil)
+            .help("Remove the audio file and go back to the starting view.")
             if let Problem = Playback.Problem
             {
                 Text(Problem)

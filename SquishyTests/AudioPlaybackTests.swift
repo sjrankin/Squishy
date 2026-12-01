@@ -83,6 +83,26 @@ struct AudioPlaybackTests
         #expect(!Playback.IsPlaying, "a new file starts paused")
     }
 
+    @Test func ClearGoesBackToTheStart() async throws
+    {
+        let Folder = try MakeFolder()
+        let Playback = AudioPlayback()
+        #expect(Playback.Load([try MakeAudio("Tone.caf", In: Folder)]))
+        Playback.Seek(To: 0.5)
+        Playback.Play()
+        Playback.Clear()
+        #expect(!Playback.IsPlaying)
+        #expect(Playback.File == nil)
+        #expect(Playback.FileTitle == "Drop Audio File on Waveform")
+        #expect(Playback.Samples == nil, "the sine wave shows again")
+        #expect(!Playback.IsReadingWaveform)
+        #expect(Playback.Length == 0)
+        #expect(Playback.Progress() == 0)
+        // A waveform still being read when Clear was chosen must not come back afterwards.
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(Playback.Samples == nil)
+    }
+
     @Test func FilesThatAreNotAudioAreRefused() throws
     {
         let Folder = try MakeFolder()

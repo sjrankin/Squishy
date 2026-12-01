@@ -336,6 +336,13 @@ final class AudioPlayback
         }
     }
 
+    /// Goes back to how the window started: stops playing and lets go of the file, so the moving sine wave and "Drop Audio File
+    /// on Waveform" show again. The stretch and pitch stay as the window's size sets them.
+    func Clear()
+    {
+        Close()
+    }
+
     /// Stops playing and lets go of the current file.
     private func Close()
     {

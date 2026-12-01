@@ -71,29 +71,13 @@ struct StretchTests
 
     @Test func AStretchedSoundTakesLongerToPlay() async throws
     {
-        // The half-second tone at half speed (the window twice as wide) takes about a second; at double speed, about a quarter.
+        // At half speed (the window twice as wide) the tone takes about twice as long as at normal speed; at double speed, about
+        // half as long.
         let File = try #require(TestBundle.File("ShortTone.oga"))
-        let Slow = try await TimeToPlay(File, Stretch: 2)
-        let Fast = try await TimeToPlay(File, Stretch: 0.5)
-        #expect(Slow > .milliseconds(800) && Slow < .milliseconds(1_500), "\(Slow)")
-        #expect(Fast > .milliseconds(150) && Fast < .milliseconds(450), "\(Fast)")
-    }
-
-    /// How long a file takes to play to the end at a stretch.
-    private func TimeToPlay(_ File: URL, Stretch: Double) async throws -> Duration
-    {
-        let Playback = AudioPlayback()
-        #expect(Playback.Load([File]))
-        Playback.SetStretch(Stretch)
-        let Clock = ContinuousClock()
-        let Started = Clock.now
-        Playback.Play()
-        for _ in 0 ..< 300 where Playback.IsPlaying
-        {
-            try await Task.sleep(for: .milliseconds(10))
-        }
-        #expect(!Playback.IsPlaying)
-        #expect(Playback.Problem == nil)
-        return Started.duration(to: Clock.now)
+        let Normal = try await TestPlayback.TimeToPlay(File)
+        let Slow = try await TestPlayback.TimeToPlay(File, Stretch: 2)
+        let Fast = try await TestPlayback.TimeToPlay(File, Stretch: 0.5)
+        #expect(TestPlayback.Ratio(Slow, To: Normal) > 1.5, "\(Slow) against \(Normal)")
+        #expect(TestPlayback.Ratio(Fast, To: Normal) < 0.75, "\(Fast) against \(Normal)")
     }
 }

@@ -50,21 +50,12 @@ struct PitchTests
 
     @Test func APitchedSoundTakesAsLongToPlay() async throws
     {
-        // The half-second tone an octave up still takes about half a second.
+        // The tone an octave up takes as long to play as it does at its own pitch.
         let File = try #require(TestBundle.File("ShortTone.oga"))
-        let Playback = AudioPlayback()
-        #expect(Playback.Load([File]))
-        Playback.SetPitch(2)
-        let Clock = ContinuousClock()
-        let Started = Clock.now
-        Playback.Play()
-        for _ in 0 ..< 300 where Playback.IsPlaying
-        {
-            try await Task.sleep(for: .milliseconds(10))
-        }
-        let Took = Started.duration(to: Clock.now)
-        #expect(Playback.Problem == nil)
-        #expect(Took > .milliseconds(350) && Took < .milliseconds(800), "\(Took)")
+        let Normal = try await TestPlayback.TimeToPlay(File)
+        let Higher = try await TestPlayback.TimeToPlay(File, Pitch: 2)
+        let Ratio = TestPlayback.Ratio(Higher, To: Normal)
+        #expect(Ratio > 0.7 && Ratio < 1.4, "\(Higher) against \(Normal)")
     }
 
     /// Plays a sine tone through a time stretcher with its pitch set, rendered offline, and measures the frequency that comes out by

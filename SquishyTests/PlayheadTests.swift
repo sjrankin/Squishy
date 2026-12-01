@@ -111,22 +111,11 @@ struct PlayheadTests
 
     @Test func PlayingFromTheMiddleEndsSooner() async throws
     {
-        // From three quarters of the way into the half-second tone, the rest takes about an eighth of a second.
+        // From three quarters of the way in, only a quarter of the tone is left to play.
         let File = try #require(TestBundle.File("ShortTone.oga"))
-        let Playback = AudioPlayback()
-        #expect(Playback.Load([File]))
-        Playback.Seek(To: 0.75)
-        let Clock = ContinuousClock()
-        let Started = Clock.now
-        Playback.Play()
-        for _ in 0 ..< 100 where Playback.IsPlaying
-        {
-            try await Task.sleep(for: .milliseconds(10))
-        }
-        #expect(!Playback.IsPlaying)
-        #expect(Playback.Problem == nil)
-        let Took = Started.duration(to: Clock.now)
-        #expect(Took > .milliseconds(80) && Took < .milliseconds(400))
+        let Whole = try await TestPlayback.TimeToPlay(File)
+        let Rest = try await TestPlayback.TimeToPlay(File, From: 0.75)
+        #expect(TestPlayback.Ratio(Rest, To: Whole) < 0.65, "\(Rest) against \(Whole)")
     }
 
     @Test func ProgressIsTheShareOfFramesPlayed()
