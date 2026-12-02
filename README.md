@@ -11,6 +11,8 @@ By stretching the window horizontally, the duration of the sounds is increased. 
 ## Download
 A ready-to-run copy of Squishy for the Mac is on the [Releases page](https://github.com/sjrankin/Squishy/releases/latest). Download the `Squishy-*.zip` file from the latest release, unzip it, and drag `Squishy.app` into your Applications folder. The app is signed and notarized by Apple, so it opens like any other Mac app.
 
+The current version is [Squishy 1.1](https://github.com/sjrankin/Squishy/releases/tag/v1.1) ([direct download of `Squishy-1.1.zip`](https://github.com/sjrankin/Squishy/releases/download/v1.1/Squishy-1.1.zip)). Earlier versions, such as [Squishy 1.0](https://github.com/sjrankin/Squishy/releases/tag/v1.0), are on the Releases page.
+
 **Squishy needs macOS 27 or later.**
 
 PRs are accepted. Please let me know of bugs that need to be fixed.
@@ -24,7 +26,7 @@ This is how a new version of Squishy is compiled, signed, notarized, and uploade
 - The [GitHub CLI](https://cli.github.com) (`gh`), signed in with `gh auth login`, and push access to the repository.
 
 ### 1. Set the version
-In Xcode, select the Squishy target, then General, and set **Version** (for example `1.1`) and, if you like, **Build**. The version is what shows in the app's Info and what the zip file is named after. Commit the change.
+In Xcode, select the Squishy target, then General, and set **Version** (for example `1.1`) and, if you like, **Build**. The version is what shows in the app's Info and what the zip file is named after. Commit the change, but do not run the release until everything has been **pushed** (step 6).
 
 ### 2. Archive, sign, and notarize
 1. Choose the **Any Mac** destination, then **Product > Archive**. This compiles the Release configuration, with the hardened runtime on, and opens the Organizer.
@@ -50,31 +52,56 @@ Use `ditto` rather than Finder's Compress, or `zip`, because it keeps the signat
 ditto -c -k --keepParent Squishy.app Squishy-1.1.zip
 ```
 
-### 5. Upload to GitHub
-Tag the version and create the release with the zip attached. This is public the moment it runs, so check the zip first.
+### 5. Keep a copy in the repository (optional)
+The repository keeps each build in a folder named for its version, `Squishy/Binaries/<version>/` (for example `Squishy/Binaries/1.1/`), holding `Squishy.app` and the zip. Add the new one now, so it goes up with the same push as everything else.
+
+```bash
+mkdir -p Squishy/Binaries/1.1
+ditto ~/Desktop/SquishyRelease/Squishy.app Squishy/Binaries/1.1/Squishy.app
+cp Squishy-1.1.zip Squishy/Binaries/1.1/
+```
+
+Use `ditto` for the app here too, so the signature and stapled ticket survive the copy.
+
+### 6. Commit and push — before the release
+> [!IMPORTANT]
+> **Push first, then release. Never the other way round.** `gh release create` makes the `v1.1` tag on GitHub's copy of `main`, not on your Mac's. If the version change (step 1), the new binaries (step 5), or anything else is still only on your Mac, the tag lands on an older commit, and the source code attached to the release will not match the zip. Moving a published tag afterwards is messy and is best avoided.
+
+Commit everything, push it, and confirm GitHub has it:
+
+```bash
+git add -A
+git commit -m "Updated for 1.1."
+git push origin main
+git status -sb
+git fetch origin
+git rev-parse HEAD origin/main
+```
+
+`git status -sb` must show `## main...origin/main` with no `ahead` or `behind`, and the two commit ids on the last line must be the same. If they are not, do not go on.
+
+### 7. Upload to GitHub
+Create the release with the zip attached, only once step 6 has checked out. This is public the moment it runs, so check the zip first.
 
 ```bash
 gh release create v1.1 Squishy-1.1.zip --title "Squishy 1.1" --notes "What changed in this version."
 ```
 
-`gh release create` creates the `v1.1` tag on the latest commit on GitHub if it does not exist, so push your commits first. The release then appears on the [Releases page](https://github.com/sjrankin/Squishy/releases/latest), which is where the Download section above points. Use `--draft` to create it unpublished, review it on GitHub, and publish it from there.
+The release appears on the [Releases page](https://github.com/sjrankin/Squishy/releases/latest), which is where the Download section above points. Use `--draft` to create it unpublished, review it on GitHub, and publish it from there.
 
-To replace the zip on a release that already exists, use:
+Afterwards, confirm that the tag is on the commit you pushed, and that the zip is attached:
+
+```bash
+git fetch --tags origin
+git rev-parse --short "v1.1^{commit}" origin/main
+gh release view v1.1 --json tagName,assets --jq '{tagName, assets: [.assets[].name]}'
+```
+
+The two commit ids must match. To replace the zip on a release that already exists, use:
 
 ```bash
 gh release upload v1.1 Squishy-1.1.zip --clobber
 ```
-
-### 6. Keep a copy in the repository (optional)
-The repository also keeps the latest build in `Squishy/Binaries/`. To update it, replace `Squishy.app` and the zip there with the new ones, and commit them.
-
-```bash
-rm -rf Squishy/Binaries/Squishy.app
-ditto ~/Desktop/SquishyRelease/Squishy.app Squishy/Binaries/Squishy.app
-cp Squishy-1.1.zip Squishy/Binaries/
-```
-
-Use `ditto` for the app here too, so the signature and stapled ticket survive the copy.
 
 ## Rationale
 This program was written out of a sense of curiosity and a desire to amuse a friend. A more production-worthy program would not use the window size for adjustments (simple sliders would suffice). However, the stretching/contracting of the user interface to control the sound satisfies my sense of whimsy.
