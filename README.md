@@ -13,6 +13,8 @@ A ready-to-run copy of Squishy for the Mac is on the [Releases page](https://git
 
 **Squishy needs macOS 27 or later.**
 
+PRs are accepted. Please let me know of bugs that need to be fixed.
+
 ## Rationale
 This program was written out of a sense of curiosity and a desire to amuse a friend. A more production-worthy program would not use the window size for adjustments (simple sliders would suffice). However, the stretching/contracting of the user interface to control the sound satisfies my sense of whimsy.
 
