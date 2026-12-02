@@ -93,10 +93,7 @@ struct ContentView: View
                             switch Tap
                             {
                                 case .first:
-                                    if let HostWindow
-                                    {
-                                        WindowSizer.Resize(HostWindow, PartSize: AreaSize, To: Self.StartingSize, Animate: true)
-                                    }
+                                    RestoreStartingSize()
 
                                 case .second(let Click):
                                     // Inset by half the waveform's 2-point line, as the playhead is.
@@ -163,7 +160,8 @@ struct ContentView: View
                 }
             }
             Divider()
-            BottomBar(Playback: Playback)
+            // Clear goes back to how the window started: no file, and the starting size.
+            BottomBar(Playback: Playback, OnClear: RestoreStartingSize)
         }
         .background
         {
@@ -173,6 +171,16 @@ struct ContentView: View
                 HostWindow = Window
                 SetStartingSize()
             }
+        }
+    }
+
+    /// Puts the window back to the size it opened at (the waveform area at its starting size), animated. Used by a double click on
+    /// the waveform and by Clear.
+    private func RestoreStartingSize()
+    {
+        if let HostWindow
+        {
+            WindowSizer.Resize(HostWindow, PartSize: AreaSize, To: Self.StartingSize, Animate: true)
         }
     }
 

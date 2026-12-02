@@ -12,6 +12,9 @@ import SwiftUI
 struct BottomBar: View
 {
     let Playback: AudioPlayback
+    /// Called after Clear has removed the file, for what else going back to the start needs (putting the window back to its
+    /// starting size).
+    var OnClear: () -> Void = {}
 
     var body: some View
     {
@@ -33,9 +36,10 @@ struct BottomBar: View
             Button("Clear", systemImage: "xmark.circle")
             {
                 Playback.Clear()
+                OnClear()
             }
             .disabled(Playback.File == nil)
-            .help("Remove the audio file and go back to the starting view.")
+            .help("Remove the audio file and go back to the starting view and window size.")
             if let Problem = Playback.Problem
             {
                 Text(Problem)
