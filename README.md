@@ -53,12 +53,12 @@ ditto -c -k --keepParent Squishy.app Squishy-1.1.zip
 ```
 
 ### 5. Keep a copy in the repository (optional)
-The repository keeps each build in a folder named for its version, `Squishy/Binaries/<version>/` (for example `Squishy/Binaries/1.1/`), holding `Squishy.app` and the zip. Add the new one now, so it goes up with the same push as everything else.
+The repository keeps each build in a folder named for its version, `Binaries/<version>/` (for example `Binaries/1.1/`), holding `Squishy.app` and the zip. Add the new one now, so it goes up with the same push as everything else.
 
 ```bash
-mkdir -p Squishy/Binaries/1.1
-ditto ~/Desktop/SquishyRelease/Squishy.app Squishy/Binaries/1.1/Squishy.app
-cp Squishy-1.1.zip Squishy/Binaries/1.1/
+mkdir -p Binaries/1.1
+ditto ~/Desktop/SquishyRelease/Squishy.app Binaries/1.1/Squishy.app
+cp Squishy-1.1.zip Binaries/1.1/
 ```
 
 Use `ditto` for the app here too, so the signature and stapled ticket survive the copy.
