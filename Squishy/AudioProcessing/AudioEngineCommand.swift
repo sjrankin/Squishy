@@ -22,4 +22,7 @@ nonisolated enum AudioEngineCommand: Sendable
     case SetRate(Double)
     /// Raise (or, below 0, lower) the pitch by this many cents (100 to a semitone, 1200 to an octave), keeping the speed.
     case SetPitch(Double)
+    /// Play (and make the waveform of) the file's sound with a rolling mean of this many frames applied, from the original sound
+    /// each time; `nil` goes back to the original. `Request` numbers the command, so the waveform reported for it can be matched.
+    case SetRolling(Window: Int?, Request: Int)
 }

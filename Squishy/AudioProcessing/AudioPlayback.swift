@@ -23,6 +23,13 @@ final class AudioPlayback
     /// The file's waveform, as made by `WaveformReader.Envelope`: `nil` until it has been read (or with no file).
     private(set) var Samples: [Float]? = nil
 
+    /// The sample size of the rolling mean now applied to the sound, or `nil` while the original, unaltered sound is the one shown
+    /// and played.
+    private(set) var Rolling: Int? = nil
+
+    /// True from asking for a rolling mean until its waveform arrives.
+    private(set) var IsApplyingRolling = false
+
     /// How long the file plays for, in seconds; 0 with no file.
     private(set) var Length: Double = 0
 
@@ -61,6 +68,10 @@ final class AudioPlayback
     /// True while the app holds the sandbox's permission to read `File`.
     @ObservationIgnored private var HasAccess = false
     @ObservationIgnored private var Reading: Task<Void, Never>? = nil
+    /// The waveform of the original sound, kept so Reset can show it again without reading the file.
+    @ObservationIgnored private var OriginalSamples: [Float]? = nil
+    /// Numbers each rolling mean asked for, so a waveform for one since replaced or reset is ignored.
+    @ObservationIgnored private var RollingRequest = 0
 
     init()
     {
@@ -120,6 +131,7 @@ final class AudioPlayback
             if !Task.isCancelled, File == Dropped
             {
                 Samples = Envelope
+                OriginalSamples = Envelope
                 IsReadingWaveform = false
             }
         }
@@ -165,6 +177,58 @@ final class AudioPlayback
         let WasPlaying = IsPlaying
         IsPlaying = false
         HeldProgress = min(max(Progress, 0), 1)
+        if WasPlaying
+        {
+            Play()
+        }
+    }
+
+    /// Applies a rolling mean to the sound, from its first frame to its last: each frame becomes the mean of itself and the frames
+    /// before it, up to the sample size. The altered waveform is shown, and played, as the original is. Playing carries on from the
+    /// same place with the new sound. Applied to the original each time, so a second one replaces the first rather than adding to it.
+    /// - Parameter Window: The sample size, in frames; 1 or more.
+    func ApplyRolling(Window: Int)
+    {
+        guard File != nil, OriginalSamples != nil, Window > 0 else
+        {
+            return
+        }
+        ChangeSound
+        {
+            RollingRequest += 1
+            Rolling = Window
+            IsApplyingRolling = true
+            Commands.yield(.SetRolling(Window: Window, Request: RollingRequest))
+        }
+    }
+
+    /// Goes back to the original, unaltered sound and its waveform.
+    func ResetRolling()
+    {
+        guard Rolling != nil else
+        {
+            return
+        }
+        ChangeSound
+        {
+            RollingRequest += 1
+            Rolling = nil
+            IsApplyingRolling = false
+            Samples = OriginalSamples
+            Commands.yield(.SetRolling(Window: nil, Request: RollingRequest))
+        }
+    }
+
+    /// Changes the sound that plays. If it is playing, it is stopped first and started again afterwards from the same place, so the
+    /// new sound is heard without the user pressing Play.
+    private func ChangeSound(_ Change: () -> Void)
+    {
+        let WasPlaying = IsPlaying
+        if WasPlaying
+        {
+            Pause()
+        }
+        Change()
         if WasPlaying
         {
             Play()
@@ -326,6 +390,22 @@ final class AudioPlayback
                     HeldProgress = 0
                 }
 
+            case .Waveform(let Request, let Rolled):
+                if Request == RollingRequest, Rolling != nil
+                {
+                    Samples = Rolled
+                    IsApplyingRolling = false
+                }
+
+            case .RollingFailed(let Request):
+                if Request == RollingRequest, Rolling != nil
+                {
+                    Rolling = nil
+                    IsApplyingRolling = false
+                    Samples = OriginalSamples
+                    Problem = "The rolling mean could not be made."
+                }
+
             case .Failed(let Which, let Reason):
                 if Which == Run, IsPlaying
                 {
@@ -354,6 +434,10 @@ final class AudioPlayback
         FrameCount = 0
         Length = 0
         Samples = nil
+        OriginalSamples = nil
+        Rolling = nil
+        IsApplyingRolling = false
+        RollingRequest += 1
         IsReadingWaveform = false
         HeldProgress = 0
         if HasAccess, let File

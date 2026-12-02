@@ -15,6 +15,18 @@ struct BottomBar: View
     /// Called after Clear has removed the file, for what else going back to the start needs (putting the window back to its
     /// starting size).
     var OnClear: () -> Void = {}
+    /// What has been typed in the sample size box.
+    @State private var SampleSizeText = ""
+
+    /// The sample size typed, if it is a whole number of 1 or more.
+    private var SampleSize: Int?
+    {
+        guard let Size = Int(SampleSizeText.trimmingCharacters(in: .whitespaces)), Size > 0 else
+        {
+            return nil
+        }
+        return Size
+    }
 
     var body: some View
     {
@@ -40,6 +52,44 @@ struct BottomBar: View
             }
             .disabled(Playback.File == nil)
             .help("Remove the audio file and go back to the starting view and window size.")
+            Divider()
+                .frame(height: 20)
+            // The sample size for the rolling mean: how many frames are averaged.
+            TextField("Size", text: $SampleSizeText)
+                .textFieldStyle(.roundedBorder)
+                .frame(maxWidth: 50)
+                .multilineTextAlignment(.trailing)
+                .monospacedDigit()
+                .disabled(Playback.Samples == nil)
+                .onSubmit
+                {
+                    if let SampleSize
+                    {
+                        Playback.ApplyRolling(Window: SampleSize)
+                    }
+                }
+                .help("The number of samples averaged by the rolling mean.")
+            Button("Rolling")
+            {
+                if let SampleSize
+                {
+                    Playback.ApplyRolling(Window: SampleSize)
+                }
+            }
+            // Needs a waveform to work on and a sample size of 1 or more.
+            .disabled(Playback.Samples == nil || SampleSize == nil)
+            .help("Apply a rolling mean of that sample size to the waveform, from its start to its end, and show and play the result.")
+            Button("Reset", systemImage: "arrow.counterclockwise")
+            {
+                Playback.ResetRolling()
+            }
+            .disabled(Playback.Rolling == nil)
+            .help("Go back to the original, unaltered waveform.")
+            if Playback.IsApplyingRolling
+            {
+                ProgressView()
+                    .controlSize(.small)
+            }
             if let Problem = Playback.Problem
             {
                 Text(Problem)

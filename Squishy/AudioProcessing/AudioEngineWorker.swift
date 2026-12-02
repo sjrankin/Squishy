@@ -19,7 +19,9 @@ actor AudioEngineWorker
     /// Between the player and the speakers: plays the sound faster or slower without changing its pitch, and raises or lowers its
     /// pitch without changing its speed.
     private let Stretcher = AVAudioUnitTimePitch()
-    /// The open file's sound, decoded into memory, or `nil` with none (or one that could not be read).
+    /// The open file's sound as it was read, decoded into memory, or `nil` with none (or one that could not be read).
+    private var Source: DecodedAudio? = nil
+    /// The sound that plays: `Source`, or `Source` with a rolling mean applied.
     private var Audio: DecodedAudio? = nil
     private var IsAttached = false
     /// True when the player must be connected again, for the format of a newly opened file.
@@ -65,14 +67,42 @@ actor AudioEngineWorker
 
             case .SetPitch(let Cents):
                 Stretcher.pitch = Float(Cents)
+
+            case .SetRolling(let Window, let Request):
+                SetRolling(Window, Request: Request)
         }
     }
 
     private func Open(_ File: URL)
     {
         Close()
-        Audio = try? DecodedAudio(File: File)
+        Source = try? DecodedAudio(File: File)
+        Audio = Source
         NeedsConnecting = true
+    }
+
+    /// Makes the sound that plays the original with a rolling mean applied (always from the original, so one after another do not
+    /// pile up), or the original itself, and reports the waveform of a rolling mean. The format does not change, so the player stays
+    /// connected. Playing was stopped before this, so the next Play uses the new sound.
+    private func SetRolling(_ Window: Int?, Request: Int)
+    {
+        guard let Source else
+        {
+            return
+        }
+        guard let Window else
+        {
+            Audio = Source
+            return
+        }
+        guard let Rolled = Source.WithRollingMean(Window: Window) else
+        {
+            Audio = Source
+            Report(.RollingFailed(Request: Request))
+            return
+        }
+        Audio = Rolled
+        Report(.Waveform(Request: Request, Samples: WaveformReader.Envelope(of: Rolled)))
     }
 
     private func Play(From Start: AVAudioFramePosition, Run: Int)
@@ -141,6 +171,7 @@ actor AudioEngineWorker
     private func Close()
     {
         Stop()
+        Source = nil
         Audio = nil
     }
 

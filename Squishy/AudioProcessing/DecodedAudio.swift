@@ -56,6 +56,33 @@ nonisolated struct DecodedAudio
         Frames = Whole
     }
 
+    /// Wraps frames that have already been made.
+    init(Frames: AVAudioPCMBuffer)
+    {
+        self.Frames = Frames
+    }
+
+    /// The sound with a rolling mean applied to every channel, from its first frame to its last.
+    /// - Parameter Window: How many frames are averaged (the sample size).
+    /// - Returns: A new sound the same length and format; `nil` if it cannot be made.
+    func WithRollingMean(Window: Int) -> DecodedAudio?
+    {
+        guard let Source = Frames.floatChannelData,
+              let Result = AVAudioPCMBuffer(pcmFormat: Frames.format, frameCapacity: Frames.frameLength),
+              let Target = Result.floatChannelData else
+        {
+            return nil
+        }
+        let Count = Int(Frames.frameLength)
+        for Channel in 0 ..< Int(Frames.format.channelCount)
+        {
+            let Means = RollingMean.Apply(to: Array(UnsafeBufferPointer(start: Source[Channel], count: Count)), Window: Window)
+            Target[Channel].update(from: Means, count: Count)
+        }
+        Result.frameLength = Frames.frameLength
+        return DecodedAudio(Frames: Result)
+    }
+
     /// The sound from a frame to the end.
     /// - Parameter Start: The first frame; one past the last frame (or beyond) gives `nil`.
     /// - Returns: A new buffer of those frames, or `nil` if there are none.
