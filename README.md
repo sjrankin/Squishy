@@ -105,7 +105,7 @@ This file cannot be uploaded to GitHub because it is not a supported type.
 ## Running
 When Squishy first loads, the user will see the start up view with a sine wave flowing through. The sine wave is only an affection and has no functionality.
 
-https://github.com/user-attachments/assets/3ad89ae0-eb53-4e65-91fa-c33562496694
+https://github.com/user-attachments/assets/56d8d89a-9f43-4b16-9547-11c05b9cc4b6
 
 The user loads a sound file by dragging and dropping it onto Squishy's window.
 
