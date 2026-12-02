@@ -142,7 +142,7 @@ Notes:
 - The picture of the interface above was taken before the rolling mean controls were added.
 
 ## In Action
-The following video shows Squishy in action. It was run on a Mac Mini M2 Pro system.
+The following video shows Squishy in action. It was run on a Mac Mini M2 Pro system. (This is from version 1.0 of the app. For the purposes of the demo, this is sufficient.)
 
 https://github.com/user-attachments/assets/8705e875-e40f-4d62-9f2f-72ae7d473c57
 
