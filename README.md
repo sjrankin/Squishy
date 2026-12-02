@@ -26,7 +26,7 @@ This is how a new version of Squishy is compiled, signed, notarized, and uploade
 - The [GitHub CLI](https://cli.github.com) (`gh`), signed in with `gh auth login`, and push access to the repository.
 
 ### 1. Set the version
-In Xcode, select the Squishy target, then General, and set **Version** (for example `1.1`) and, if you like, **Build**. The version is what shows in the app's Info and what the zip file is named after. Commit the change, but do not run the release until everything has been **pushed** (step 6).
+In Xcode, select the Squishy target, then General, and set **Version** (for example `1.1`) and, if you like, **Build**. The version is what shows in the app's Info and what the zip file is named after. Commit the change, but do not run the release until everything has been **pushed** (step 5).
 
 ### 2. Archive, sign, and notarize
 1. Choose the **Any Mac** destination, then **Product > Archive**. This compiles the Release configuration, with the hardened runtime on, and opens the Organizer.
@@ -52,20 +52,11 @@ Use `ditto` rather than Finder's Compress, or `zip`, because it keeps the signat
 ditto -c -k --keepParent Squishy.app Squishy-1.1.zip
 ```
 
-### 5. Keep a copy in the repository (optional)
-The repository keeps each build in a folder named for its version, `Binaries/<version>/` (for example `Binaries/1.1/`), holding `Squishy.app` and the zip. Add the new one now, so it goes up with the same push as everything else.
+The `Binaries/` folder in the project is a place to keep your own copies of finished builds, one folder per version (for example `Binaries/1.1/`). It is listed in `.gitignore`, so nothing in it is committed. This is deliberate: there must be one source of truth for the app people run, and that is the notarized zip attached to the GitHub release. A second copy in the repository could drift from it, and then nobody could say which one is the real build. Never commit a build, and when a build needs fixing, replace the zip on the release (`gh release upload … --clobber`) rather than adding another copy. Keeping the build outside the repository also means it can never end up inside the app itself: the `Squishy/` folder is part of the app target, so anything put there is copied into the app.
 
-```bash
-mkdir -p Binaries/1.1
-ditto ~/Desktop/SquishyRelease/Squishy.app Binaries/1.1/Squishy.app
-cp Squishy-1.1.zip Binaries/1.1/
-```
-
-Use `ditto` for the app here too, so the signature and stapled ticket survive the copy.
-
-### 6. Commit and push — before the release
+### 5. Commit and push — before the release
 > [!IMPORTANT]
-> **Push first, then release. Never the other way round.** `gh release create` makes the `v1.1` tag on GitHub's copy of `main`, not on your Mac's. If the version change (step 1), the new binaries (step 5), or anything else is still only on your Mac, the tag lands on an older commit, and the source code attached to the release will not match the zip. Moving a published tag afterwards is messy and is best avoided.
+> **Push first, then release. Never the other way round.** `gh release create` makes the `v1.1` tag on GitHub's copy of `main`, not on your Mac's. If the version change (step 1) or anything else is still only on your Mac, the tag lands on an older commit, and the source code attached to the release will not match the zip. Moving a published tag afterwards is messy and is best avoided.
 
 Commit everything, push it, and confirm GitHub has it:
 
@@ -80,8 +71,8 @@ git rev-parse HEAD origin/main
 
 `git status -sb` must show `## main...origin/main` with no `ahead` or `behind`, and the two commit ids on the last line must be the same. If they are not, do not go on.
 
-### 7. Upload to GitHub
-Create the release with the zip attached, only once step 6 has checked out. This is public the moment it runs, so check the zip first.
+### 6. Upload to GitHub
+Create the release with the zip attached, only once step 5 has checked out. This is public the moment it runs, so check the zip first.
 
 ```bash
 gh release create v1.1 Squishy-1.1.zip --title "Squishy 1.1" --notes "What changed in this version."
@@ -118,7 +109,7 @@ https://github.com/user-attachments/assets/3ad89ae0-eb53-4e65-91fa-c33562496694
 
 The user loads a sound file by dragging and dropping it onto Squishy's window.
 
-Pressing the Play button will play the sound, and the Pause button pauses. The reset button (the X) button stops the playing, removes the sound file from the program, and redisplays the sine wave.
+Pressing the Play button will play the sound, and the Pause button pauses. The Clear button (the X) stops the playing, removes the sound file from the program, and redisplays the sine wave. (The separate Reset button, the circular arrow, only undoes the rolling mean; see [Rolling Mean](#rolling-mean) below.)
 
 ### User Interface
 
@@ -134,7 +125,21 @@ Under the waveform, is a number (`1.00` in the example above) which is the curre
 
 Double clicking the waveform will restore the window to default values (`1.00` for the height and `1.00` for the width).
 
-The bottom row has the playback controls (Play, Pause, and Clear) on the left, and the elapsed time and total time (which changes with the width of the window).
+The bottom row has the playback controls (Play, Pause, and Clear) on the left, followed by the rolling mean controls (a sample size box, a Rolling button, and a Reset button), and on the right the elapsed time and total time (which changes with the width of the window).
+
+### Rolling Mean
+The rolling mean smooths the sound. Each sample is replaced by the average of itself and the samples before it, starting at the beginning of the file and going to the end. The waveform shows the smoothed result and Squishy plays it, in the same way as the original sound. Stretching the window to change the speed and pitch still works.
+
+- **Size box:** Type the sample size, the number of samples to average, as a whole number of 1 or more. A small number (such as `8`) takes off a little of the harshest high frequencies; a large one (such as `500`) removes most of them and makes the sound duller. The box and the Rolling button are only available once a file's waveform has been drawn.
+- **Rolling button:** Applies the rolling mean with the size in the box. Pressing Return in the box does the same. If the sound is playing, it carries on from the same place with the smoothed sound.
+- **Reset button (the circular arrow):** Throws away the rolling mean and goes back to the original, unaltered waveform and sound. It is only available while a rolling mean is applied.
+
+Notes:
+- Each time Rolling is pressed it starts again from the original sound, so applying a second size replaces the first instead of smoothing it twice.
+- Averaging also lowers the volume (more so for a bigger sample size), because the highest-pitched parts cancel out. The waveform on the screen is always scaled to fill the view, so it looks full even when the sound is quieter.
+- The first few samples of a file average over fewer values, because there are no samples before them.
+- Dropping a new file, or pressing Clear, also removes the rolling mean.
+- The picture of the interface above was taken before the rolling mean controls were added.
 
 ## In Action
 The following video shows Squishy in action. It was run on a Mac Mini M2 Pro system.

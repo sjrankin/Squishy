@@ -13,3 +13,6 @@ build/
 
 # macOS
 .DS_Store
+
+# Release builds (the notarized apps and their zips); see the README for how they are made and uploaded.
+Binaries/
