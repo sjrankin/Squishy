@@ -1,1 +1,15 @@
 Sound/
+
+# Xcode: per-user state (window layout, breakpoints, scheme order) and the temporary files Xcode writes while saving it,
+# such as UserInterfaceState.xcuserstate.sb-020b25e9-Bcp52b
+xcuserdata/
+*.xcuserstate
+*.xcuserstate.sb-*
+*.sb-*
+
+# Xcode: build products
+DerivedData/
+build/
+
+# macOS
+.DS_Store
