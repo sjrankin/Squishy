@@ -212,7 +212,7 @@ Notes:
 - Dropping a new file, or pressing Clear, also removes the rolling mean and empties the Size box.
 
 ## In Action
-The following video shows Squishy in action. It was run on a Mac Mini M2 Pro system. (This is from version 1.0 of the app. For the purposes of the demo, this is sufficient.)
+The following video shows Squishy in action. It was run on a Mac Mini M2 Pro system.
 
 https://github.com/user-attachments/assets/44d4936d-7209-4b80-b73b-95af1f7bbdeb
 
