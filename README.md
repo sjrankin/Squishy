@@ -28,7 +28,7 @@ This file cannot be uploaded to GitHub because it is not a supported type.
 ## Running
 When Squishy first loads, the user will see the start up view with a sine wave flowing through. The sine wave is only an affection and has no functionality.
 
-https://github.com/user-attachments/assets/56d8d89a-9f43-4b16-9547-11c05b9cc4b6
+https://github.com/user-attachments/assets/50da018c-1f7c-46cd-ba51-98010c1f0033
 
 The user loads a sound file by dragging and dropping it onto Squishy's window.
 
@@ -91,6 +91,8 @@ Rest the pointer on any of these for a moment to see a hint. A control that is g
 
 ### Views
 The menu on the top line (to the right of the file name) chooses how the sound is shown. It starts on **2D Waveform**.
+
+> Use 2D Waveforms for display if you need better performance.
 
 - **2D Waveform:** The flat waveform described above.
 - **2D Frequency Circle:** The sound's pitches drawn as a ring, explained in [Reading the Frequency Circle](#reading-the-frequency-circle).
@@ -212,7 +214,7 @@ Notes:
 ## In Action
 The following video shows Squishy in action. It was run on a Mac Mini M2 Pro system. (This is from version 1.0 of the app. For the purposes of the demo, this is sufficient.)
 
-https://github.com/user-attachments/assets/2ef54fb5-1a56-4175-82c1-e8ef57454461
+https://github.com/user-attachments/assets/44d4936d-7209-4b80-b73b-95af1f7bbdeb
 
 You can listen to the sound change real-time by enabling the speaker on GitHub's video player.
 
