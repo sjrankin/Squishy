@@ -11,7 +11,7 @@ By stretching the window horizontally, the duration of the sounds is increased. 
 ## Download
 A ready-to-run copy of Squishy for the Mac is on the [Releases page](https://github.com/sjrankin/Squishy/releases/latest). Download the `Squishy-*.zip` file from the latest release, unzip it, and drag `Squishy.app` into your Applications folder. The app is signed and notarized by Apple, so it opens like any other Mac app.
 
-The current version is [Squishy 1.1](https://github.com/sjrankin/Squishy/releases/tag/v1.1) ([direct download of `Squishy-1.1.zip`](https://github.com/sjrankin/Squishy/releases/download/v1.1/Squishy-1.1.zip)). Earlier versions, such as [Squishy 1.0](https://github.com/sjrankin/Squishy/releases/tag/v1.0), are on the Releases page.
+The current version is [Squishy 1.1](https://github.com/sjrankin/Squishy/releases/tag/v1.1) ([direct download of `Squishy-1.1.zip`](https://github.com/sjrankin/Squishy/releases/download/v1.1/Squishy-1.1.zip)). Earlier versions are on the Releases page.
 
 **Squishy needs macOS 27 or later.**
 
