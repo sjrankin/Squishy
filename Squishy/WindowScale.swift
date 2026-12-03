@@ -7,7 +7,7 @@
 
 import CoreGraphics
 
-/// How far the window has been stretched or compressed from the size it opened at: 1 is the starting size, 2 twice as large, 0.5
+/// How far the window has been stretched or compressed from its default size: 1 is that size, 2 twice as large, 0.5
 /// half as large.
 nonisolated struct WindowScale: Equatable
 {

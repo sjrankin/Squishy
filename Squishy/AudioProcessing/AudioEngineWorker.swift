@@ -70,6 +70,10 @@ actor AudioEngineWorker
 
             case .SetRolling(let Window, let Request):
                 SetRolling(Window, Request: Request)
+
+            case .Analyze(let Request):
+                // Of the sound that plays, so a rolling mean shows in it (as the low pass that it is).
+                Report(.Analyzed(Request: Request, Grid: Audio.map{Spectrogram.Analyze($0)} ?? .Empty))
         }
     }
 

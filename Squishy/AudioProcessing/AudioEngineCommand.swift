@@ -25,4 +25,7 @@ nonisolated enum AudioEngineCommand: Sendable
     /// Play (and make the waveform of) the file's sound with a rolling mean of this many frames applied, from the original sound
     /// each time; `nil` goes back to the original. `Request` numbers the command, so the waveform reported for it can be matched.
     case SetRolling(Window: Int?, Request: Int)
+    /// Work out the spectrogram of the sound that plays now (with any rolling mean applied) and report it. `Request` numbers the
+    /// command, so a spectrogram of a sound since changed can be ignored.
+    case Analyze(Request: Int)
 }

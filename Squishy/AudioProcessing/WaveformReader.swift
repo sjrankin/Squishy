@@ -92,7 +92,7 @@ nonisolated enum WaveformReader
     }
 
     /// The channels mixed into one, with Accelerate: a frame at a time in plain Swift is many times slower.
-    private static func Mixed(_ Channels: UnsafePointer<UnsafeMutablePointer<Float>>, Count Read: Int, ChannelCount: Int) -> [Float]
+    static func Mixed(_ Channels: UnsafePointer<UnsafeMutablePointer<Float>>, Count Read: Int, ChannelCount: Int) -> [Float]
     {
         var Mono = [Float](UnsafeBufferPointer(start: Channels[0], count: Read))
         if ChannelCount > 1

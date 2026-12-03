@@ -17,6 +17,10 @@ final class AudioPlayback
     /// True while audio is playing.
     private(set) var IsPlaying = false
 
+    /// True to start again from the beginning each time the sound plays to its end, until paused. It is a setting of the player, so
+    /// it stays as it is when a file is cleared or another dropped.
+    var Repeats = false
+
     /// The audio file to play, or `nil` until one is dropped.
     private(set) var File: URL? = nil
 
@@ -27,8 +31,25 @@ final class AudioPlayback
     /// and played.
     private(set) var Rolling: Int? = nil
 
+    /// What has been typed in the sample size box. It is emptied when the rolling mean is cleared: by Reset, by Clear, or by another
+    /// file being dropped.
+    var SampleSizeText = ""
+
     /// True from asking for a rolling mean until its waveform arrives.
     private(set) var IsApplyingRolling = false
+
+    /// How loud each pitch is through the sound (with any rolling mean applied), for the Frequency Surface. `nil` until it has been
+    /// worked out; `AnalyzeSpectrogram()` starts that. It is empty if the sound could not be analyzed.
+    private(set) var Spectrogram: Spectrogram? = nil
+
+    /// True while the spectrogram is being worked out.
+    private(set) var IsAnalyzing = false
+
+    /// True when a sound is ready and its spectrogram has not been asked for yet, or has been thrown away because the sound changed.
+    var NeedsSpectrogram: Bool
+    {
+        File != nil && Samples != nil && Spectrogram == nil && !IsAnalyzing
+    }
 
     /// How long the file plays for, in seconds; 0 with no file.
     private(set) var Length: Double = 0
@@ -72,6 +93,8 @@ final class AudioPlayback
     @ObservationIgnored private var OriginalSamples: [Float]? = nil
     /// Numbers each rolling mean asked for, so a waveform for one since replaced or reset is ignored.
     @ObservationIgnored private var RollingRequest = 0
+    /// Numbers each spectrogram asked for, so one for a sound since changed is ignored.
+    @ObservationIgnored private var SpectrogramRequest = 0
 
     init()
     {
@@ -198,8 +221,30 @@ final class AudioPlayback
             RollingRequest += 1
             Rolling = Window
             IsApplyingRolling = true
+            InvalidateSpectrogram()
             Commands.yield(.SetRolling(Window: Window, Request: RollingRequest))
         }
+    }
+
+    /// Asks for the spectrogram of the sound, if it is needed. The result arrives later in `Spectrogram`. Does nothing if it is
+    /// already there or on its way.
+    func AnalyzeSpectrogram()
+    {
+        guard NeedsSpectrogram else
+        {
+            return
+        }
+        SpectrogramRequest += 1
+        IsAnalyzing = true
+        Commands.yield(.Analyze(Request: SpectrogramRequest))
+    }
+
+    /// Throws away the spectrogram, because the sound it was made from has changed.
+    private func InvalidateSpectrogram()
+    {
+        Spectrogram = nil
+        IsAnalyzing = false
+        SpectrogramRequest += 1
     }
 
     /// Goes back to the original, unaltered sound and its waveform.
@@ -213,8 +258,10 @@ final class AudioPlayback
         {
             RollingRequest += 1
             Rolling = nil
+            SampleSizeText = ""
             IsApplyingRolling = false
             Samples = OriginalSamples
+            InvalidateSpectrogram()
             Commands.yield(.SetRolling(Window: nil, Request: RollingRequest))
         }
     }
@@ -383,11 +430,15 @@ final class AudioPlayback
                 }
 
             case .Ended(let Which):
-                // Played to the end: Play starts it again from the beginning.
+                // Played to the end: with Repeat on it starts again; otherwise Play starts it again from the beginning.
                 if Which == Run, IsPlaying
                 {
                     IsPlaying = false
                     HeldProgress = 0
+                    if Repeats
+                    {
+                        Play()
+                    }
                 }
 
             case .Waveform(let Request, let Rolled):
@@ -404,6 +455,13 @@ final class AudioPlayback
                     IsApplyingRolling = false
                     Samples = OriginalSamples
                     Problem = "The rolling mean could not be made."
+                }
+
+            case .Analyzed(let Request, let Grid):
+                if Request == SpectrogramRequest
+                {
+                    Spectrogram = Grid
+                    IsAnalyzing = false
                 }
 
             case .Failed(let Which, let Reason):
@@ -436,8 +494,10 @@ final class AudioPlayback
         Samples = nil
         OriginalSamples = nil
         Rolling = nil
+        SampleSizeText = ""
         IsApplyingRolling = false
         RollingRequest += 1
+        InvalidateSpectrogram()
         IsReadingWaveform = false
         HeldProgress = 0
         if HasAccess, let File

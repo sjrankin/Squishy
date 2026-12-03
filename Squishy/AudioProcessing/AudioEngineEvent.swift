@@ -19,4 +19,6 @@ nonisolated enum AudioEngineEvent: Sendable
     case Waveform(Request: Int, Samples: [Float])
     /// The rolling mean could not be made (out of memory), so the original sound is still the one that plays.
     case RollingFailed(Request: Int)
+    /// The spectrogram of the sound, as asked for by `AudioEngineCommand.Analyze` (empty if there is no sound to analyze).
+    case Analyzed(Request: Int, Grid: Spectrogram)
 }
